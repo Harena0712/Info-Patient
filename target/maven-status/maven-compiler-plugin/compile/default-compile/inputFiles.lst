@@ -1,5 +1,6 @@
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/config/SecurityConfig.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/config/SpringBootstrapListener.java
+/home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/APIController.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/AuthController.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/MedecinController.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/entity/Patient.java
