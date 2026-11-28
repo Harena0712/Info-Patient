@@ -1,0 +1,17 @@
+# Connexion à la base de données MySQL
+# --> à adapter selon votre environnement (nom de la base, user, mot de passe)
+spring.datasource.url=jdbc:mysql://localhost:3306/info_patient?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
+spring.datasource.username=root
+spring.datasource.password=
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# Hibernate / JPA
+# validate : la table "villes" existe déjà (créée à la main dans MariaDB) ;
+# Hibernate vérifie juste que l'entité correspond, sans rien modifier.
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# On désactive l'autoconfiguration web de Spring Boot : HFramework garde
+# la main sur le routage HTTP, Spring ne sert ici qu'à la couche données.
+spring.main.web-application-type=none
