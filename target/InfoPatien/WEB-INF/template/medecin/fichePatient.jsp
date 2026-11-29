@@ -5,6 +5,7 @@
     Patient patient = (Patient) request.getAttribute("patient");
     String succes = (String) request.getAttribute("succes");
     String erreur = (String) request.getAttribute("erreur");
+    request.setAttribute("medecinActivePage", "fiche");
 %>
 <%!
     private static String esc(Object o) {
@@ -104,17 +105,7 @@
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="brand"><span class="brand-mark">+</span> InfoPatient</div>
-        <nav class="nav">
-            <p class="nav-title">Patients</p>
-                <a class="nav-link" href="${pageContext.request.contextPath}/medecin/liste-patients">Liste des patients</a>
-                <a class="nav-link" href="${pageContext.request.contextPath}/medecin/formulaire-patient">Saisir un patient</a>
-        </nav>
-        <div class="side-bottom">
-            <a class="btn-logout" href="${pageContext.request.contextPath}/logout">Se d&eacute;connecter</a>
-        </div>
-    </aside>
+    <%@ include file="sidebar.jsp" %>
     <main class="main">
         <div class="wrap">
             <h1 class="page-title">Fiche du patient</h1>
