@@ -6,6 +6,7 @@ patient/controller/APIController.class
 patient/service/RoleService.class
 patient/repository/RoleRepository.class
 patient/repository/UtilisateurRepository.class
+patient/utils/QrCodeLauncher.class
 patient/config/SpringBootstrapListener.class
 patient/entity/Utilisateur.class
 patient/session/Session.class

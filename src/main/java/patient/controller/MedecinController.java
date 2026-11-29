@@ -1,18 +1,27 @@
 package patient.controller;
 
 import java.util.List;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.DirectoryNotEmptyException;
 
 import definition.Auth;
+import service.ModelAndView;
 import definition.Controller;
 import definition.UrlMapping;
-import service.ModelAndView;
 import service.SpringContextHolder;
 
 import patient.entity.*;
 import patient.service.*;
+import patient.utils.QrCodeLauncher;
+
+
 
 @Controller
 public class MedecinController {
+
+    private static final Path CDN_PATIENT_DIR = Path.of("/usr/local/cdn/patient");
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/liste-patients", methode = "GET")
@@ -40,6 +49,7 @@ public class MedecinController {
         ModelAndView mv = new ModelAndView();
         try {
             patientService.save(patient);
+            QrCodeLauncher.lancerEnArrierePlan();
             List<Patient> patients = patientService.getAll();
 
             mv.setViewName("medecin/listePatients");
@@ -70,12 +80,30 @@ public class MedecinController {
     public ModelAndView supprimePatient(int patientId) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
         patientService.delete(patientId);
+        supprimerQrCode(patientId);
         List<Patient> patients = patientService.getAll();
 
         ModelAndView mv = new ModelAndView("medecin/listePatients");
         mv.addObject("patients", patients);
         mv.addObject("succes", "Suppression du patient reussi!");
         return mv;
+    }
+
+    private void supprimerQrCode(int patientId) {
+        Path dossierPatient = CDN_PATIENT_DIR.resolve(String.valueOf(patientId));
+        Path dossierQr = dossierPatient.resolve("qrcode");
+        Path fichierQr = dossierQr.resolve(patientId + "-qrcode.jpeg");
+
+        try {
+            Files.deleteIfExists(fichierQr);
+            Files.deleteIfExists(dossierQr);       // seulement s'il est vide
+            Files.deleteIfExists(dossierPatient);  // seulement s'il est vide
+        } catch (DirectoryNotEmptyException e) {
+            // D'autres fichiers sont présents dans le dossier : on les laisse
+        } catch (IOException e) {
+            // La suppression du patient a réussi, on ne bloque pas l'utilisateur
+            System.err.println("QR code non supprimé pour le patient " + patientId + " : " + e.getMessage());
+        }
     }
 
     @Auth(roles = { "medecin" })
