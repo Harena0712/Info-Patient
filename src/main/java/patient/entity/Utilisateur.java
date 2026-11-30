@@ -27,10 +27,11 @@ public class Utilisateur {
 
     public Utilisateur() {}
 
-    public Utilisateur(String username, String password, Role role) {
+    public Utilisateur(String username, String password, Role role, Patient patient) {
         this.username = username;
         this.password = password;
         this.role = role;
+        this.patient = patient;
     }
 
     public String getUsername() {

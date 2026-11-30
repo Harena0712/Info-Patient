@@ -43,13 +43,19 @@ public class MedecinController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/save-patient", methode = "POST")
-    public ModelAndView formulairePatient(Patient patient) {
+    public ModelAndView savePatient(Patient patient) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        UtilisateurService utilisateurService = SpringContextHolder.getBean(UtilisateurService.class);
+        RoleService roleService = SpringContextHolder.getBean(RoleService.class);
         
         ModelAndView mv = new ModelAndView();
         try {
             patientService.save(patient);
             QrCodeLauncher.lancerEnArrierePlan();
+
+            Utilisateur u = new Utilisateur(patient.getPrenom(), "1234",  roleService.getByLibelle("patient"), patientService.getByNomAndPrenom(patient.getNom(), patient.getPrenom()));
+            utilisateurService.save(u);
+
             List<Patient> patients = patientService.getAll();
 
             mv.setViewName("medecin/listePatients");
@@ -78,9 +84,11 @@ public class MedecinController {
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/suppresion-patient", methode = "POST")
     public ModelAndView supprimePatient(int patientId) {
-        PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        PatientService patientService = SpringContextHolder.getBean(PatientService.class);                                                                                                                            
+
         patientService.delete(patientId);
         supprimerQrCode(patientId);
+
         List<Patient> patients = patientService.getAll();
 
         ModelAndView mv = new ModelAndView("medecin/listePatients");

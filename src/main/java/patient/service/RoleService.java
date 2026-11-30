@@ -55,4 +55,9 @@ public class RoleService {
         }
         roleRepository.deleteById(id);
     }
+
+    public Role getByLibelle(String libelle) {
+        return roleRepository.findByLibelle(libelle)
+                .orElseThrow(() -> new IllegalArgumentException("Rôle introuvable : " + libelle));
+    }
 }

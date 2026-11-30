@@ -33,7 +33,7 @@ public class UtilisateurService {
         if (utilisateur.getPassword() == null || utilisateur.getPassword().isBlank()) {
             throw new IllegalArgumentException("Le mot de passe de l'utilisateur ne peut pas être vide.");
         }
-        utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
+        // utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
         utilisateurRepository.save(utilisateur);
     }
 
