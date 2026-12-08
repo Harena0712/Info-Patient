@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import patient.entity.Patient;
+import patient.entity.Utilisateur;
 import patient.repository.PatientRepository;
+import patient.repository.UtilisateurRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -13,10 +15,12 @@ import java.util.List;
 @Service
 public class PatientService {
 
+    private final UtilisateurRepository utilisateurRepository;
     private final PatientRepository patientRepository;
 
     @Autowired
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(UtilisateurRepository utilisateurRepository, PatientRepository patientRepository) {
+        this.utilisateurRepository = utilisateurRepository;
         this.patientRepository = patientRepository;
     }
 
@@ -27,6 +31,11 @@ public class PatientService {
     public Patient getById(Integer id) {
         return patientRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Patient introuvable : " + id));
+    }
+
+    public Patient getByNomAndPrenom(String nom, String prenom) {
+        return patientRepository.findByNomAndPrenom(nom, prenom)
+                .orElseThrow(() -> new IllegalArgumentException("Patient introuvable : " + nom + " " + prenom));
     }
 
     @Transactional
@@ -51,12 +60,21 @@ public class PatientService {
         patientRepository.save(patient);
     }
 
+    // @Transactional
+    // public void delete(Integer id) {
+    //     if (!patientRepository.existsById(id)) {
+    //         throw new IllegalArgumentException("Patient introuvable : " + id);
+    //     }
+    //     patientRepository.deleteById(id);
+    // }
+
     @Transactional
-    public void delete(Integer id) {
-        if (!patientRepository.existsById(id)) {
-            throw new IllegalArgumentException("Patient introuvable : " + id);
-        }
-        patientRepository.deleteById(id);
+    public void delete(int patientId) {
+        Patient patient = patientRepository.findById(patientId)
+            .orElseThrow(() -> new IllegalArgumentException("Patient introuvable : " + patientId));
+
+        utilisateurRepository.deleteByPatient(patient);   // 1. l'utilisateur d'abord
+        patientRepository.delete(patient);                // 2. puis le patient
     }
 
     private void valider(Patient patient) {

@@ -134,7 +134,7 @@
                 <form action="${pageContext.request.contextPath}/login" method="post">
                     <div class="field">
                         <label for="username">Nom d'utilisateur</label>
-                        <input type="text" id="username" name="username" placeholder="Nom d'utilisateur" value="dr.rasolofo" autocomplete="username" required>
+                        <input type="text" id="username" name="username" placeholder="Nom d'utilisateur" value="Dr.rasolofo" autocomplete="username" required>
                     </div>
                     <div class="field">
                         <label for="password">Mot de passe</label>
