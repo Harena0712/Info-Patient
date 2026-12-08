@@ -14,6 +14,7 @@ import service.SpringContextHolder;
 
 import patient.entity.*;
 import patient.service.*;
+import patient.session.Session;
 import patient.utils.QrCodeLauncher;
 
 
@@ -25,30 +26,39 @@ public class MedecinController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/liste-patients", methode = "GET")
-    public ModelAndView listePatient() {
+    public ModelAndView listePatient(Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
         List<Patient> patients = patientService.getAll();
 
         ModelAndView mv = new ModelAndView("medecin/listePatients");
         mv.addObject("patients", patients);
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
+
         return mv;
     }
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/formulaire-patient", methode = "GET")
-    public ModelAndView formulairePatient() {
+    public ModelAndView formulairePatient(Session session) {
         ModelAndView mv = new ModelAndView("medecin/formulairePatient");
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
+
         return mv;
     }
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/save-patient", methode = "POST")
-    public ModelAndView savePatient(Patient patient) {
+    public ModelAndView savePatient(Patient patient, Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
         UtilisateurService utilisateurService = SpringContextHolder.getBean(UtilisateurService.class);
         RoleService roleService = SpringContextHolder.getBean(RoleService.class);
         
         ModelAndView mv = new ModelAndView();
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
+
         try {
             patientService.save(patient);
             QrCodeLauncher.lancerEnArrierePlan();
@@ -65,6 +75,7 @@ public class MedecinController {
         } catch (Exception e) {
             mv.setViewName("medecin/formulairePatient");
             mv.addObject("erreur", "Erreur lors de l'enregistrement");
+            
         }
 
         return mv;
@@ -72,18 +83,20 @@ public class MedecinController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/fiche-patient", methode = "GET")
-    public ModelAndView fichePatient(int utilisateurId) {
+    public ModelAndView fichePatient(int utilisateurId, Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
         Patient patient = patientService.getById(utilisateurId);
 
         ModelAndView mv = new ModelAndView("medecin/fichePatient");
         mv.addObject("patient", patient);
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
         return mv;
     }
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/suppresion-patient", methode = "POST")
-    public ModelAndView supprimePatient(int patientId) {
+    public ModelAndView supprimePatient(int patientId, Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);                                                                                                                            
 
         patientService.delete(patientId);
@@ -94,6 +107,8 @@ public class MedecinController {
         ModelAndView mv = new ModelAndView("medecin/listePatients");
         mv.addObject("patients", patients);
         mv.addObject("succes", "Suppression du patient reussi!");
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
         return mv;
     }
 
@@ -116,7 +131,7 @@ public class MedecinController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/modifier-patient", methode = "POST")
-    public ModelAndView modificationPatient(Patient patient) {
+    public ModelAndView modificationPatient(Patient patient, Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
         ModelAndView mv = new ModelAndView();
 
@@ -129,11 +144,12 @@ public class MedecinController {
         } catch (Exception e) {
             mv.setViewName("medecin/formulairePatient");
             mv.addObject("erreur", "Erreur lors du modification");
+            mv.addObject("utilisateur", session.get("utilisateur"));
+            mv.addObject("role", session.get("role"));
+
         }
-
         return mv;
-    }
 
-    
+    }
 
 }

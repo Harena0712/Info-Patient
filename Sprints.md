@@ -34,3 +34,8 @@
     Afficher aussi le QR code du patient dans son fiche
 ```
 
+## Sprint 3 (Message brocker)
+```
+    installer RABBIT-MQ
+    Producer et consumer 
+```
