@@ -32,3 +32,9 @@ INSERT INTO utilisateur (username, password, id_role, id_patient) VALUES
 ('soa',      '1234', 1, 9),
 ('claire',   '1234', 1, 10),
 ('ali',      '1234', 1, 11);
+
+INSERT INTO emplacement (libelle) VALUES
+('Cabinet 1'), ('Cabinet 2'), ('Urgences');
+
+INSERT INTO medicament (libelle) VALUES
+('Paracétamol 500 mg'), ('Amoxicilline 500 mg'), ('Ibuprofène 400 mg'), ('Vitamine C');

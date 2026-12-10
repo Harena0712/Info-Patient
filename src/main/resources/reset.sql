@@ -1,3 +1,8 @@
-DROP TABLE utilisateur;
-DROP TABLE patient;
-DROP TABLE role;
+DROP TABLE IF EXISTS ordonnance_medicament;
+DROP TABLE IF EXISTS ordonnance;
+DROP TABLE IF EXISTS consultation;
+DROP TABLE IF EXISTS medicament;
+DROP TABLE IF EXISTS emplacement;
+DROP TABLE IF EXISTS utilisateur;
+DROP TABLE IF EXISTS patient;
+DROP TABLE IF EXISTS role;
