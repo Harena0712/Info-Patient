@@ -8,7 +8,7 @@ use Endroid\QrCode\Writer\PngWriter;
 
 // ---------- Configuration ----------
 // const API_URL  = 'http://localhost:8080/InfoPatien/api/QRcode-patient';
-const APP_URL = 'http://172.16.3.147:8080/InfoPatien';
+const APP_URL = 'http://192.168.1.185:8080/InfoPatien';
 const CDN_DIR  = '/usr/local/cdn/patient';
 // -----------------------------------
 

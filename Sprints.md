@@ -43,7 +43,7 @@
 ## Sprint 4 (Consultation)
 ```
     Creer les tables : emplacement (pas besoin d'interface), consultation (id_emplacement, id_docteur, id_patient, date et heure), medicament(id, libelle)
-    Dans l'inertface afficher vie QR code, ajoute un bouton pour faire une consultation 
+    Dans l'inertface afficher vie QR code, ajoute un bouton pour faire une consultation
     Genere une ordonnance avec les parametres (temperature, poids, pulsation, tension (les 2 chiffres))
     Il y a aussi une le pogologie [1 - 1 - 1] avec duree du traitement de cette medicament dans l'ordonnance
     Affiche la liste de tout les ordonnance du patient dans sa fiche et dans la fiche du QR code aussi (le plus important)

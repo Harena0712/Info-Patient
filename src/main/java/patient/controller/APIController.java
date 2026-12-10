@@ -10,6 +10,7 @@ import service.SpringContextHolder;
 
 import patient.entity.*;
 import patient.service.*;
+import patient.dto.*;
 
 @Controller
 public class APIController {
@@ -26,5 +27,23 @@ public class APIController {
         }
 
         return patientIds;
+    }
+    
+    @JSON
+    @UrlMapping(url = "api/fiche-patient", methode = "GET")
+    public PatientFicheDTO getPatientById(int id) {
+        PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        Patient patient = patientService.getById(id);
+
+        PatientFicheDTO pf = new PatientFicheDTO();
+        pf.setId(patient.getId());
+        pf.setNom(patient.getNom());
+        pf.setPrenom(patient.getPrenom());
+        pf.setSexe(patient.getSexe());
+        pf.setDateNaissance(patient.getDateNaissance().toString());
+        pf.setLieuNaissance(patient.getLieuNaissance());
+        pf.setNationalite(patient.getNationalite());
+
+        return pf;
     }
 }
