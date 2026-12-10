@@ -26,6 +26,6 @@ tail -f catalina.out
 
 mvn clean package
 
-rm -rf ~/Documents/ITU/S5/tomcat10/webapps/InfoPatien*
+rm -rf ~/Documents/ITU/S5/tomcat10/webapps/InfoPatien
 rm -rf ~/Documents/ITU/S5/tomcat10/work/Catalina/localhost/InfoPatien
 cp target/InfoPatien.war ~/Documents/ITU/S5/tomcat10/webapps/

@@ -10,14 +10,14 @@ import service.SpringContextHolder;
 import patient.entity.*;
 import patient.service.*;
 import patient.session.Session;
-import patient.utils.QrCodeLauncher;
+// import patient.utils.QrCodeLauncher;
 
 @Controller
 public class AuthController {
 
     @UrlMapping(url = "", methode = "GET")
     public ModelAndView loginForm() {
-        QrCodeLauncher.lancerEnArrierePlan();
+        // QrCodeLauncher.lancerEnArrierePlan();
         return new ModelAndView("login");
     }
 

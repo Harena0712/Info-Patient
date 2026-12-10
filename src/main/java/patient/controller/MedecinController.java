@@ -16,6 +16,7 @@ import patient.entity.*;
 import patient.service.*;
 import patient.session.Session;
 import patient.utils.QrCodeLauncher;
+import patient.utils.QrProducer;
 
 
 
@@ -61,7 +62,8 @@ public class MedecinController {
 
         try {
             patientService.save(patient);
-            QrCodeLauncher.lancerEnArrierePlan();
+            // QrCodeLauncher.lancerEnArrierePlan();
+            QrProducer.demanderQrCode(patient.getId());
 
             Utilisateur u = new Utilisateur(patient.getPrenom(), "1234",  roleService.getByLibelle("patient"), patientService.getByNomAndPrenom(patient.getNom(), patient.getPrenom()));
             utilisateurService.save(u);
