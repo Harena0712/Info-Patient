@@ -3,6 +3,7 @@ patient/controller/MedecinController.class
 patient/entity/Patient.class
 patient/service/PatientService.class
 patient/controller/APIController.class
+patient/utils/QrProducer.class
 patient/service/RoleService.class
 patient/repository/RoleRepository.class
 patient/repository/UtilisateurRepository.class
