@@ -37,7 +37,7 @@
 ## Sprint 3 (Message brocker)
 ```
     installer RABBIT-MQ
-    Producer et consumer 
+    Producer et consumer
 ```
 
 ## Sprint 4 (Consultation)

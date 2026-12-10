@@ -15,7 +15,7 @@ import service.SpringContextHolder;
 import patient.entity.*;
 import patient.service.*;
 import patient.session.Session;
-import patient.utils.QrCodeLauncher;
+// import patient.utils.QrCodeLauncher;
 import patient.utils.QrProducer;
 
 
