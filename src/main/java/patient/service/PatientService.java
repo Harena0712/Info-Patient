@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import patient.entity.Patient;
-import patient.entity.Utilisateur;
+// import patient.entity.Utilisateur;
 import patient.repository.PatientRepository;
 import patient.repository.UtilisateurRepository;
 
