@@ -7,6 +7,7 @@ use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\Writer\PngWriter;
 
 // ---------- Configuration ----------
+const APP_URL = 'http://192.168.1.185:8080/InfoPatien';
 const FICHE_URL = 'http://192.168.1.185:8090';   // vérifie l'IP avec hostname -I
 const CDN_DIR   = '/usr/local/cdn/patient';
 // -----------------------------------
@@ -28,7 +29,8 @@ function genererQr(int $id): void
 
     $png = (new Builder(
         writer: new PngWriter(),
-        data: FICHE_URL . "/fiche.php?id=$id",
+        // data: FICHE_URL . "/fiche.php?id=$id",
+        data: APP_URL . "/patient/$id",
         encoding: new Encoding('UTF-8'),
         errorCorrectionLevel: ErrorCorrectionLevel::Medium,
         size: 400,

@@ -28,7 +28,7 @@ public class APIController {
 
         return patientIds;
     }
-    
+       
     @JSON
     @UrlMapping(url = "api/fiche-patient", methode = "GET")
     public PatientFicheDTO getPatientById(int id) {
