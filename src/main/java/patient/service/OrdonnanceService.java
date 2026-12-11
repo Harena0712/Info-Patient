@@ -25,8 +25,12 @@ public class OrdonnanceService {
         return ordonnanceRepository.findAll();
     }
 
+    public List<Ordonnance> getByPatientId(Integer patientId) {
+        return ordonnanceRepository.findAllWithConsultationDetailsByPatientId(patientId);
+    }
+
     public Ordonnance getById(Integer id) {
-        return ordonnanceRepository.findById(id)
+        return ordonnanceRepository.findWithConsultationDetailsById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Ordonnance introuvable : " + id));
     }
 

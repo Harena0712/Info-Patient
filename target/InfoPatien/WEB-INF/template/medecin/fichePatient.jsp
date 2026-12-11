@@ -100,6 +100,7 @@
         .details dt:last-of-type, .details dd:last-of-type { border-bottom: 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
         .inline-form { display: inline; margin: 0; }
+        .patient-qrcode { display: block; width: min(220px, 100%); height: auto; margin: 20px 24px 24px; }
         .consultations-card, .consultation-detail { margin-top: 24px; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
@@ -181,6 +182,9 @@
                     <dt>Naissance</dt><dd><%= patient.getDateNaissance() %> &agrave; <%= patient.getLieuNaissance() %></dd>
                     <dt>Nationalit&eacute;</dt><dd><%= patient.getNationalite() %></dd>
                 </dl>
+                <img class="patient-qrcode"
+                     src="http://localhost:8082/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-qrcode.jpeg"
+                     alt="Code QR de <%= esc(patient.getPrenom()) %> <%= esc(patient.getNom()) %>">
             </section>
             <section class="card consultations-card">
                 <div class="card-head">

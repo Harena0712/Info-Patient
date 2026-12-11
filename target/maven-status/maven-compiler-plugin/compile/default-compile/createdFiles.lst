@@ -1,6 +1,7 @@
 patient/service/UtilisateurService.class
 patient/controller/APIController.class
 patient/service/OrdonnanceMedicamentService.class
+patient/dto/OrdonnanceDTO.class
 patient/utils/QrProducer.class
 patient/service/OrdonnanceService.class
 patient/service/RoleService.class
@@ -24,6 +25,7 @@ patient/service/PatientService.class
 patient/repository/RoleRepository.class
 patient/repository/UtilisateurRepository.class
 patient/entity/OrdonnanceMedicament.class
+patient/dto/OrdonnanceMedicamentDTO.class
 patient/repository/ConsultationRepository.class
 patient/repository/EmplacementRepository.class
 patient/entity/Utilisateur.class

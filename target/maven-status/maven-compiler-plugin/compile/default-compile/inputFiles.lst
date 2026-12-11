@@ -3,6 +3,8 @@
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/APIController.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/AuthController.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/controller/MedecinController.java
+/home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/dto/OrdonnanceDTO.java
+/home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/dto/OrdonnanceMedicamentDTO.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/dto/PatientFicheDTO.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/entity/Consultation.java
 /home/harena/Documents/ITU/S5/Framework Mr Naina/Info-Patient/src/main/java/patient/entity/Emplacement.java

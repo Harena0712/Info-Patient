@@ -1,37 +1,22 @@
 <?php
-const API_URL = 'http://localhost:8080/InfoPatien/api/fiche-patient';
-
-function h($valeur): string
-{
-    return htmlspecialchars((string) ($valeur ?? ''), ENT_QUOTES, 'UTF-8');
-}
-
-/** Appelle l'API Java et renvoie le patient, ou null s'il est introuvable. */
-function chargerPatient(int $id): ?array
-{
-    $ch = curl_init(API_URL . '?id=' . $id);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 5,
-        CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-    ]);
-    $reponse = curl_exec($ch);
-    $code    = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    if ($reponse === false || $code !== 200) {
-        return null;
-    }
-    $patient = json_decode($reponse, true);
-    return (is_array($patient) && isset($patient['id'])) ? $patient : null;
-}
+require_once __DIR__ . '/api_client.php';
 
 // L'id vient de l'URL scannée : on le valide avant tout
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $patient = $id ? chargerPatient($id) : null;
+$ordonnances = $patient ? chargerOrdonnances($id) : null;
 
 if (!$patient) {
     http_response_code($id ? 404 : 400);
 }
+
+// Même hôte que la page, mais sur le port du CDN
+const CDN_PORT = 8082;
+$hote = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST);
+if (!$hote || !preg_match('/^[A-Za-z0-9.\-\[\]:]+$/', $hote)) {
+    $hote = 'localhost';
+}
+$urlQr = "http://$hote:" . CDN_PORT . "/patient/$id/qrcode/$id-qrcode.jpeg";
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -44,9 +29,12 @@ if (!$patient) {
     dt { font-weight: bold; margin-top: .5rem; }
     dd { margin: 0; }
     .ordonnance { border: 1px solid #ccc; border-radius: 6px; padding: .75rem; margin: .75rem 0; }
-    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
-    th, td { border: 1px solid #ddd; padding: .3rem .5rem; text-align: left; }
+    .ordonnance-link { display: block; color: inherit; text-decoration: none; }
+    .ordonnance-link:hover { border-color: #555; background: #f7f7f7; }
+    .ordonnance-link:focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
     .erreur { color: #b00020; }
+    .muted { color: #666; }
+    .qrcode { display: block; width: min(220px, 100%); height: auto; margin: .75rem 0 1.5rem; }
   </style>
 </head>
 <body>
@@ -61,31 +49,24 @@ if (!$patient) {
     <dt>Date de naissance</dt><dd><?= h($patient['dateNaissance'] ?? '') ?></dd>
   </dl>
 
+  <h2>Code QR du patient</h2>
+  <img class="qrcode"
+     src="<?= h($urlQr) ?>"
+     alt="Code QR de <?= h($patient['prenom'] ?? '') ?> <?= h($patient['nom'] ?? '') ?>">
+
   <h2>Ordonnances</h2>
-  <?php $ordonnances = $patient['ordonnances'] ?? []; ?>
-  <?php if (!$ordonnances): ?>
+  <?php if ($ordonnances === null): ?>
+    <p class="erreur">Impossible de charger les ordonnances pour le moment.</p>
+  <?php elseif (!$ordonnances): ?>
     <p>Aucune ordonnance.</p>
   <?php else: foreach ($ordonnances as $o): ?>
-    <div class="ordonnance">
-      <strong><?= h($o['date'] ?? '') ?></strong>
-      — <?= h($o['emplacement'] ?? '') ?> — Dr <?= h($o['docteur'] ?? '') ?>
-      <p>
-        Température : <?= h($o['temperature'] ?? '') ?> °C ·
-        Poids : <?= h($o['poids'] ?? '') ?> kg ·
-        Pulsation : <?= h($o['pulsation'] ?? '') ?> ·
-        Tension : <?= h($o['tension'] ?? '') ?>
+    <a class="ordonnance ordonnance-link" href="ordonnance.php?patientId=<?= (int) $id ?>&amp;id=<?= (int) ($o['id'] ?? 0) ?>">
+      <strong><?= h($o['dateHeure'] ?? '') ?></strong>
+      <p class="muted">
+        <?= h($o['emplacement'] ?? '') ?> · Dr <?= h($o['nomDocteur'] ?? '') ?>
       </p>
-      <table>
-        <tr><th>Médicament</th><th>Posologie</th><th>Durée</th></tr>
-        <?php foreach (($o['medicaments'] ?? []) as $m): ?>
-          <tr>
-            <td><?= h($m['libelle'] ?? '') ?></td>
-            <td><?= h($m['posologie'] ?? '') ?></td>
-            <td><?= h($m['dureeJours'] ?? '') ?> jour(s)</td>
-          </tr>
-        <?php endforeach; ?>
-      </table>
-    </div>
+      <span>Consulter le d&eacute;tail &rarr;</span>
+    </a>
   <?php endforeach; endif; ?>
 <?php endif; ?>
 </body>
