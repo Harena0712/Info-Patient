@@ -1,5 +1,7 @@
 package patient.service;
 
+import java.util.Optional;
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,10 @@ public class OrdonnanceService {
     public Ordonnance getById(Integer id) {
         return ordonnanceRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Ordonnance introuvable : " + id));
+    }
+
+    public Optional<Ordonnance> findByConsultationId(Integer consultationId) {
+        return ordonnanceRepository.findByConsultation_Id(consultationId);
     }
 
     @Transactional

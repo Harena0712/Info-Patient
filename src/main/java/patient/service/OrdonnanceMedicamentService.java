@@ -28,6 +28,10 @@ public class OrdonnanceMedicamentService {
                 .orElseThrow(() -> new IllegalArgumentException("Médicament d'ordonnance introuvable : " + id));
     }
 
+    public List<OrdonnanceMedicament> getByOrdonnanceId(Integer ordonnanceId) {
+        return ordonnanceMedicamentRepository.findAllWithMedicamentByOrdonnanceId(ordonnanceId);
+    }
+
     @Transactional
     public void save(OrdonnanceMedicament ordonnanceMedicament) {
         valider(ordonnanceMedicament);

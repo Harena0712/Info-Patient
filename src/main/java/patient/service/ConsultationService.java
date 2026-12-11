@@ -7,16 +7,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import patient.entity.Consultation;
+import patient.entity.Ordonnance;
+import patient.entity.OrdonnanceMedicament;
 import patient.repository.ConsultationRepository;
 
 @Service
 public class ConsultationService {
 
     private final ConsultationRepository consultationRepository;
+    private final OrdonnanceService ordonnanceService;
+    private final OrdonnanceMedicamentService ordonnanceMedicamentService;
 
     @Autowired
-    public ConsultationService(ConsultationRepository consultationRepository) {
+    public ConsultationService(ConsultationRepository consultationRepository,
+            OrdonnanceService ordonnanceService, OrdonnanceMedicamentService ordonnanceMedicamentService) {
         this.consultationRepository = consultationRepository;
+        this.ordonnanceService = ordonnanceService;
+        this.ordonnanceMedicamentService = ordonnanceMedicamentService;
     }
 
     public List<Consultation> getAll() {
@@ -28,10 +35,37 @@ public class ConsultationService {
                 .orElseThrow(() -> new IllegalArgumentException("Consultation introuvable : " + id));
     }
 
+    public List<Consultation> getByPatientId(Integer patientId) {
+        return consultationRepository.findAllWithDetailsByPatientId(patientId);
+    }
+
     @Transactional
     public void save(Consultation consultation) {
         valider(consultation);
         consultationRepository.save(consultation);
+    }
+
+    @Transactional
+    public void saveComplete(Consultation consultation, Ordonnance ordonnance,
+            List<OrdonnanceMedicament> ordonnanceMedicaments) {
+        valider(consultation);
+        if (ordonnance == null) {
+            throw new IllegalArgumentException("L'ordonnance de la consultation est obligatoire.");
+        }
+        if (ordonnanceMedicaments == null || ordonnanceMedicaments.isEmpty()) {
+            throw new IllegalArgumentException("Ajoutez au moins un médicament à l'ordonnance.");
+        }
+
+        consultationRepository.save(consultation);
+        ordonnance.setConsultation(consultation);
+        ordonnanceService.save(ordonnance);
+        for (OrdonnanceMedicament ordonnanceMedicament : ordonnanceMedicaments) {
+            if (ordonnanceMedicament == null) {
+                throw new IllegalArgumentException("Une ligne de médicament est invalide.");
+            }
+            ordonnanceMedicament.setOrdonnance(ordonnance);
+            ordonnanceMedicamentService.save(ordonnanceMedicament);
+        }
     }
 
     @Transactional
@@ -61,6 +95,9 @@ public class ConsultationService {
         }
         if (consultation.getPatient() == null) {
             throw new IllegalArgumentException("Le patient de la consultation est obligatoire.");
+        }
+        if (consultation.getDateHeure() == null) {
+            throw new IllegalArgumentException("La date et l'heure de la consultation sont obligatoires.");
         }
     }
 }

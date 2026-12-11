@@ -1,8 +1,16 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ page import="java.util.List" %>
+<%@ page import="patient.entity.Consultation" %>
+<%@ page import="patient.entity.Ordonnance" %>
+<%@ page import="patient.entity.OrdonnanceMedicament" %>
 <%@ page import="patient.entity.Patient" %>
 <%
     Patient patient = (Patient) request.getAttribute("patient");
+    List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
+    Consultation consultationSelectionnee = (Consultation) request.getAttribute("consultationSelectionnee");
+    Ordonnance ordonnance = (Ordonnance) request.getAttribute("ordonnance");
+    List<OrdonnanceMedicament> ordonnanceMedicaments =
+            (List<OrdonnanceMedicament>) request.getAttribute("ordonnanceMedicaments");
     String succes = (String) request.getAttribute("succes");
     String erreur = (String) request.getAttribute("erreur");
     request.setAttribute("medecinActivePage", "fiche");
@@ -92,6 +100,18 @@
         .details dt:last-of-type, .details dd:last-of-type { border-bottom: 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
         .inline-form { display: inline; margin: 0; }
+        .consultations-card, .consultation-detail { margin-top: 24px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 24px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        th { background: #f7fafa; color: var(--muted); font-size: 13px; font-weight: 600; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .consultation-row { cursor: pointer; }
+        .consultation-row:hover, .consultation-row.selected { background: var(--primary-soft); }
+        .empty { text-align: center; color: var(--muted); padding: 32px 24px; }
+        .detail-title { margin: 0; font-size: 17px; }
+        .medicine-list { margin-top: 24px; }
+        .medicine-list h3 { margin: 0 0 12px; font-size: 16px; }
         @media (max-width: 700px) { .details { grid-template-columns: 1fr; } .details dt { border-bottom: 0; padding-bottom: 4px; } }
         [hidden] { display: none !important; }
         #edit-card { margin-bottom: 24px; }
@@ -162,7 +182,91 @@
                     <dt>Nationalit&eacute;</dt><dd><%= patient.getNationalite() %></dd>
                 </dl>
             </section>
+            <section class="card consultations-card">
+                <div class="card-head">
+                    <h2>Historique des consultations</h2>
+                    <span><%= consultations == null ? 0 : consultations.size() %> consultation(s)</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date et heure</th><th>Emplacement</th><th>M&eacute;decin</th></tr>
+                        </thead>
+                        <tbody>
+                        <% if (consultations == null || consultations.isEmpty()) { %>
+                            <tr><td class="empty" colspan="3">Aucune consultation enregistr&eacute;e pour ce patient.</td></tr>
+                        <% } else { %>
+                            <% for (Consultation consultation : consultations) {
+                                String detailUrl = request.getContextPath()
+                                        + "/medecin/fiche-patient?utilisateurId=" + patient.getId()
+                                        + "&consultationId=" + consultation.getId();
+                                boolean selectionnee = consultationSelectionnee != null
+                                        && consultationSelectionnee.getId().equals(consultation.getId());
+                            %>
+                                <tr class="consultation-row<%= selectionnee ? " selected" : "" %>"
+                                    data-href="<%= detailUrl %>" tabindex="0" role="link"
+                                    aria-label="Afficher le d&eacute;tail de la consultation du <%= esc(consultation.getDateHeure()) %>">
+                                    <td><%= esc(consultation.getDateHeure()) %></td>
+                                    <td><%= esc(consultation.getEmplacement().getLibelle()) %></td>
+                                    <td><%= esc(consultation.getDocteur().getUsername()) %></td>
+                                </tr>
+                            <% } %>
+                        <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <% if (consultationSelectionnee != null) { %>
+                <section class="card consultation-detail" id="consultation-detail">
+                    <div class="card-head">
+                        <h2 class="detail-title">D&eacute;tail de la consultation du <%= esc(consultationSelectionnee.getDateHeure()) %></h2>
+                    </div>
+                    <div class="card-body">
+                        <dl class="details">
+                            <dt>Emplacement</dt><dd><%= esc(consultationSelectionnee.getEmplacement().getLibelle()) %></dd>
+                            <dt>M&eacute;decin</dt><dd><%= esc(consultationSelectionnee.getDocteur().getUsername()) %></dd>
+                        </dl>
+                        <% if (ordonnance == null) { %>
+                            <p>Aucune ordonnance n'est associ&eacute;e &agrave; cette consultation.</p>
+                        <% } else { %>
+                            <h3 class="medicine-list">Constantes</h3>
+                            <dl class="details">
+                                <dt>Temp&eacute;rature</dt><dd><%= esc(ordonnance.getTemperature()) %></dd>
+                                <dt>Poids</dt><dd><%= esc(ordonnance.getPoids()) %></dd>
+                                <dt>Pulsation</dt><dd><%= esc(ordonnance.getPulsation()) %></dd>
+                                <dt>Tension systolique</dt><dd><%= esc(ordonnance.getTensionSystolique()) %></dd>
+                                <dt>Tension diastolique</dt><dd><%= esc(ordonnance.getTensionDiastolique()) %></dd>
+                            </dl>
+                            <div class="medicine-list">
+                                <h3>M&eacute;dicaments prescrits</h3>
+                                <% if (ordonnanceMedicaments == null || ordonnanceMedicaments.isEmpty()) { %>
+                                    <p>Aucun m&eacute;dicament prescrit.</p>
+                                <% } else { %>
+                                    <div class="table-wrap">
+                                        <table>
+                                            <thead>
+                                                <tr><th>M&eacute;dicament</th><th>Doses matin / midi / soir</th><th>Dur&eacute;e</th></tr>
+                                            </thead>
+                                            <tbody>
+                                            <% for (OrdonnanceMedicament item : ordonnanceMedicaments) { %>
+                                                <tr>
+                                                    <td><%= esc(item.getMedicament().getLibelle()) %></td>
+                                                    <td><%= esc(item.getDoseMatin()) %> / <%= esc(item.getDoseMidi()) %> / <%= esc(item.getDoseSoir()) %></td>
+                                                    <td><%= esc(item.getDureeJours()) %> jour(s)</td>
+                                                </tr>
+                                            <% } %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } %>
+                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medecin/fiche-patient?utilisateurId=<%= patient.getId() %>">Fermer le d&eacute;tail</a>
+                    </div>
+                </section>
+            <% } %>
             <div class="actions">
+                <a class="btn" href="${pageContext.request.contextPath}/medecin/formulaire-consultation?patientId=<%= patient.getId() %>">Nouvelle consultation</a>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medecin/liste-patients">Retour &agrave; la liste</a>
                 <form class="inline-form" action="${pageContext.request.contextPath}/medecin/suppresion-patient" method="post" onsubmit="return confirm('Supprimer ce patient ?');">
                     <input type="hidden" name="patientId" value="<%= patient.getId() %>">
@@ -227,6 +331,20 @@
             toggle.addEventListener('click', function () { if (card.hidden) { ouvrir(); } else { fermer(); } });
             cancel.addEventListener('click', fermer);
         })();
+    </script>
+    <script>
+        document.querySelectorAll('.consultation-row').forEach(function (row) {
+            function ouvrirDetail() {
+                window.location.href = row.dataset.href;
+            }
+            row.addEventListener('click', ouvrirDetail);
+            row.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    ouvrirDetail();
+                }
+            });
+        });
     </script>
 </body>
 </html>

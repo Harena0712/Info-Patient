@@ -32,7 +32,7 @@ public class Consultation {
     @JoinColumn(name = "id_patient", nullable = false)
     private Patient patient;
 
-    @Column(name = "date_heure", nullable = false, insertable = false, updatable = false)
+    @Column(name = "date_heure", nullable = false)
     private LocalDateTime dateHeure;
 
     public Consultation() {}

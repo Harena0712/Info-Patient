@@ -1,6 +1,9 @@
 package patient.controller;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -85,15 +88,135 @@ public class MedecinController {
 
     @Auth(roles = { "medecin" })
     @UrlMapping(url = "medecin/fiche-patient", methode = "GET")
-    public ModelAndView fichePatient(int utilisateurId, Session session) {
+    public ModelAndView fichePatient(int utilisateurId, Integer consultationId, Session session) {
         PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        ConsultationService consultationService = SpringContextHolder.getBean(ConsultationService.class);
+        OrdonnanceService ordonnanceService = SpringContextHolder.getBean(OrdonnanceService.class);
+        OrdonnanceMedicamentService ordonnanceMedicamentService =
+                SpringContextHolder.getBean(OrdonnanceMedicamentService.class);
         Patient patient = patientService.getById(utilisateurId);
+        List<Consultation> consultations = consultationService.getByPatientId(utilisateurId);
 
         ModelAndView mv = new ModelAndView("medecin/fichePatient");
         mv.addObject("patient", patient);
+        mv.addObject("consultations", consultations);
         mv.addObject("utilisateur", session.get("utilisateur"));
         mv.addObject("role", session.get("role"));
+
+        if (consultationId != null) {
+            Consultation consultation = consultations.stream()
+                    .filter(item -> consultationId.equals(item.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "La consultation demandée n'appartient pas à ce patient."));
+            mv.addObject("consultationSelectionnee", consultation);
+
+            ordonnanceService.findByConsultationId(consultationId).ifPresentOrElse(ordonnance -> {
+                mv.addObject("ordonnance", ordonnance);
+                mv.addObject("ordonnanceMedicaments",
+                        ordonnanceMedicamentService.getByOrdonnanceId(ordonnance.getId()));
+            }, () -> {
+                mv.addObject("ordonnance", null);
+                mv.addObject("ordonnanceMedicaments", List.of());
+            });
+        }
         return mv;
+    }
+
+    @Auth(roles = { "medecin" })
+    @UrlMapping(url = "medecin/formulaire-consultation", methode = "GET")
+    public ModelAndView formulaireConsultation(int patientId, Session session) {
+        PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        EmplacementService emplacementService = SpringContextHolder.getBean(EmplacementService.class);
+        MedicamentService medicamentService = SpringContextHolder.getBean(MedicamentService.class);
+
+        ModelAndView mv = new ModelAndView("medecin/formulaireConsultation");
+        mv.addObject("patient", patientService.getById(patientId));
+        mv.addObject("emplacements", emplacementService.getAll());
+        mv.addObject("medicaments", medicamentService.getAll());
+        mv.addObject("dateHeureInitiale", LocalDateTime.now().withSecond(0).withNano(0));
+        mv.addObject("utilisateur", session.get("utilisateur"));
+        mv.addObject("role", session.get("role"));
+        mv.addObject("medecinActivePage", "fiche");
+        return mv;
+    }
+
+    @Auth(roles = { "medecin" })
+    @UrlMapping(url = "medecin/save-consultation", methode = "POST")
+    public ModelAndView saveConsultation(int patientId, int emplacementId, LocalDateTime dateHeure,
+            String temperature, String poids, int pulsation, int tensionSystolique, int tensionDiastolique,
+            String lignesMedicaments, Session session) {
+        PatientService patientService = SpringContextHolder.getBean(PatientService.class);
+        EmplacementService emplacementService = SpringContextHolder.getBean(EmplacementService.class);
+        UtilisateurService utilisateurService = SpringContextHolder.getBean(UtilisateurService.class);
+        ConsultationService consultationService = SpringContextHolder.getBean(ConsultationService.class);
+        MedicamentService medicamentService = SpringContextHolder.getBean(MedicamentService.class);
+
+        try {
+            Patient patient = patientService.getById(patientId);
+            Emplacement emplacement = emplacementService.getById(emplacementId);
+            Utilisateur docteur = utilisateurService.getByUsername((String) session.get("utilisateur"));
+            Consultation consultation = new Consultation(emplacement, docteur, patient);
+            consultation.setDateHeure(dateHeure);
+
+            Ordonnance ordonnance = new Ordonnance(consultation,
+                    decimal(temperature, "La température"), decimal(poids, "Le poids"), pulsation,
+                    tensionSystolique, tensionDiastolique);
+            List<OrdonnanceMedicament> ordonnanceMedicaments =
+                    lireOrdonnanceMedicaments(lignesMedicaments, medicamentService);
+
+            consultationService.saveComplete(consultation, ordonnance, ordonnanceMedicaments);
+
+            ModelAndView mv = fichePatient(patientId, null, session);
+            mv.addObject("succes", "Consultation et ordonnance enregistrées.");
+            return mv;
+        } catch (NumberFormatException e) {
+            ModelAndView mv = formulaireConsultation(patientId, session);
+            mv.addObject("erreur", "Les valeurs numériques du formulaire sont invalides.");
+            return mv;
+        } catch (IllegalArgumentException e) {
+            ModelAndView mv = formulaireConsultation(patientId, session);
+            mv.addObject("erreur", e.getMessage());
+            return mv;
+        }
+    }
+
+    private BigDecimal decimal(String valeur, String champ) {
+        if (valeur == null || valeur.isBlank()) {
+            throw new IllegalArgumentException(champ + " est obligatoire.");
+        }
+        try {
+            return new BigDecimal(valeur);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(champ + " doit être une valeur numérique valide.", e);
+        }
+    }
+
+    private List<OrdonnanceMedicament> lireOrdonnanceMedicaments(String lignes,
+            MedicamentService medicamentService) {
+        if (lignes == null || lignes.isBlank()) {
+            throw new IllegalArgumentException("Ajoutez au moins un médicament à l'ordonnance.");
+        }
+
+        List<OrdonnanceMedicament> resultat = new ArrayList<>();
+        try {
+            for (String ligne : lignes.split(";")) {
+                String[] valeurs = ligne.split(":", -1);
+                if (valeurs.length != 5) {
+                    throw new IllegalArgumentException("Une ligne de médicament est invalide.");
+                }
+                Integer medicamentId = Integer.valueOf(valeurs[0]);
+                Integer doseMatin = Integer.valueOf(valeurs[1]);
+                Integer doseMidi = Integer.valueOf(valeurs[2]);
+                Integer doseSoir = Integer.valueOf(valeurs[3]);
+                Integer dureeJours = Integer.valueOf(valeurs[4]);
+                resultat.add(new OrdonnanceMedicament(null, medicamentService.getById(medicamentId),
+                        doseMatin, doseMidi, doseSoir, dureeJours));
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Les valeurs des médicaments prescrits sont invalides.", e);
+        }
+        return resultat;
     }
 
     @Auth(roles = { "medecin" })
@@ -140,8 +263,7 @@ public class MedecinController {
         try {
             patientService.update(patient.getId(),  patient);
 
-            mv.setViewName("medecin/fichePatient");
-            mv.addObject("patient", patient);
+            return fichePatient(patient.getId(), null, session);
 
         } catch (Exception e) {
             mv.setViewName("medecin/formulairePatient");
