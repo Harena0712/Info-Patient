@@ -7,12 +7,14 @@
     String role = (String) request.getAttribute("role");
     List<Patient> patients = (List<Patient>) request.getAttribute("patients");
     request.setAttribute("medecinActivePage", "dashboard");
+    request.setAttribute("breadcrumbPage", "medecin-dashboard");
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Tableau de bord</title>
     <style>
         :root {
@@ -75,7 +77,8 @@
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-        .main { display: flex; flex-direction: column; justify-content: center; }
+        .main { display: flex; flex-direction: column; }
+        .main > .wrap { margin-top: auto; margin-bottom: auto; }
         .welcome { background: var(--primary); color: #fff; border-radius: var(--radius); padding: 28px 32px; margin-bottom: 24px; }
         .welcome h2 { font-size: 24px; margin-bottom: 6px; }
         .welcome p { margin: 0; color: #d6efec; }
@@ -90,6 +93,7 @@
 <div class="layout">
     <%@ include file="sidebar.jsp" %>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <section class="welcome">
                 <h2>Bienvenue, <%= utilisateur %></h2>

@@ -21,6 +21,11 @@ public class AuthController {
         return new ModelAndView("login");
     }
 
+    @UrlMapping(url = "login", methode = "GET")
+    public ModelAndView loginPage() {
+        return new ModelAndView("login");
+    }
+
     @UrlMapping(url = "login", methode = "POST")
     public ModelAndView login(String username, String password, Session session) {
         UtilisateurService utilisateurService = SpringContextHolder.getBean(UtilisateurService.class);

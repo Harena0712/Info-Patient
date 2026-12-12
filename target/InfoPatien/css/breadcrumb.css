@@ -1,0 +1,76 @@
+.breadcrumb-section {
+    padding: 11px 24px;
+    border: 1px solid var(--line, #dce5e8);
+    border-left: 3px solid var(--primary, #0f766e);
+    background: var(--surface, #fff);
+}
+
+.breadcrumb {
+    color: var(--muted, #5b6e75);
+    font-size: 14px;
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted, #5b6e75);
+    white-space: nowrap;
+}
+
+.breadcrumb li + li::before {
+    content: "›";
+    margin: 0 12px;
+    color: var(--muted, #5b6e75);
+}
+
+.breadcrumb-step-number {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf0f5;
+    color: #78849a;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.breadcrumb a {
+    color: var(--muted, #5b6e75);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: var(--primary, #0f766e);
+    text-decoration: underline;
+}
+
+.breadcrumb [aria-current="page"] {
+    color: var(--ink, #15292f);
+    font-weight: 600;
+}
+
+.breadcrumb [aria-current="page"] .breadcrumb-step-number {
+    background: #d2ad43;
+    color: #fff;
+}
+
+@media (max-width: 860px) {
+    .breadcrumb-section {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

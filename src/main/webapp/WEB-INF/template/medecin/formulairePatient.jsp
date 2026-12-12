@@ -2,12 +2,14 @@
 <%
     String erreur = (String) request.getAttribute("erreur");
     request.setAttribute("medecinActivePage", "formulaire");
+    request.setAttribute("breadcrumbPage", "patient-create");
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Saisir un patient</title>
     <style>
         :root {
@@ -58,7 +60,6 @@
         .btn-logout:hover { background: var(--danger); border-color: var(--danger); color: #fff; text-decoration: none; }
         .main { min-width: 0; }
         .wrap { width: 100%; max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
-        .page-title { font-size: 22px; margin-bottom: 20px; }
         @media (max-width: 860px) {
             .layout { grid-template-columns: 1fr; }
             .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; }
@@ -73,6 +74,7 @@
         .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
         .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
         .card-head h2 { font-size: 17px; }
+        .form-card-head { flex-wrap: wrap; }
         .card-body { padding: 24px; }
 
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -88,10 +90,14 @@
 <div class="layout">
     <%@ include file="sidebar.jsp" %>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <h1 class="page-title">Saisir un patient</h1>
             <section class="card">
-                <div class="card-head"><h2>Informations du patient</h2></div>
+                <div class="card-head form-card-head">
+                    <h2>Informations du patient</h2>
+                    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medecin/liste-patients">&larr; Retour &agrave; la liste</a>
+                </div>
                 <form class="card-body" action="${pageContext.request.contextPath}/medecin/save-patient" method="post">
                     <div class="form-grid">
                         <div class="field">

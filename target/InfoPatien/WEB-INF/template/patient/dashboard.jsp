@@ -6,12 +6,14 @@
     String utilisateur = (String) request.getAttribute("utilisateur");
     String role = (String) request.getAttribute("role");
     List<Patient> patients = (List<Patient>) request.getAttribute("patients");
+    request.setAttribute("breadcrumbPage", "patient-dashboard");
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Tableau de bord</title>
     <style>
         :root {
@@ -107,6 +109,7 @@
         </div>
     </aside>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <h1 class="page-title">Tableau de bord</h1>
             <section class="card">

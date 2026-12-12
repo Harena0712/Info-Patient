@@ -10,46 +10,70 @@
     <title>Connexion</title>
     <style>
         :root {
-            --bg: #f3f6f7; --surface: #ffffff; --ink: #15292f; --muted: #5b6e75;
+            --bg: #f4f7f8; --surface: #ffffff; --ink: #0d3b3a; --muted: #5b6e75; --line: #d5e0e3;
             --primary: #0f766e; --primary-dark: #0a5851; --primary-soft: #e3f2f0;
+            --deep: #0d3b3a; --accent: #2fb5a6;
             --danger: #b42318; --danger-soft: #fdeceb;
             --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
         }
         *, *::before, *::after { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--primary); }
+        body { margin: 0; min-height: 100vh; font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg); }
         :focus-visible { outline: 3px solid #5eb8ae; outline-offset: 2px; }
-        h1 { margin: 0; line-height: 1.15; }
+        h1, h2, p { margin: 0; }
 
-        /* ---------- Écran de connexion en deux panneaux (plein écran) ---------- */
         .login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 
-        .visual { display: grid; place-items: center; padding: 48px; background: #f4faf9; }
-        .visual svg { width: 100%; max-width: 560px; height: auto; }
+        /* ---------- Panneau gauche ---------- */
+        .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 40px; background: var(--deep); color: #fff; }
+        .hero .circle { position: absolute; border-radius: 50%; background: rgba(47, 181, 166, .22); pointer-events: none; }
+        .hero .c1 { width: 420px; height: 420px; top: -210px; left: -120px; }
+        .hero .c2 { width: 300px; height: 300px; right: -60px; bottom: 150px; background: rgba(47, 181, 166, .16); }
+        .hero .c3 { width: 380px; height: 380px; right: -30px; bottom: -150px; background: rgba(255, 255, 255, .10); }
+        .hero .c4 { width: 120px; height: 120px; left: -40px; bottom: 170px; background: rgba(255, 255, 255, .10); }
+        .hero > *:not(.circle) { position: relative; z-index: 1; }
 
-        .panel { display: flex; align-items: center; justify-content: center; padding: 48px 40px; background: var(--primary); color: #fff; }
-        .panel-in { width: 100%; max-width: 380px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-mark { width: 42px; height: 42px; border-radius: 50%; background: #fff; color: var(--primary); display: grid; place-items: center; font-size: 24px; font-weight: 800; border: 3px solid #cfe9e5; }
+        .brand-name { font-size: 18px; font-weight: 600; line-height: 1.2; }
+        .brand-sub { font-size: 13px; color: #b9d6d3; }
 
-        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font-size: 16px; font-weight: 700; color: #d6efec; }
-        .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: #fff; color: var(--primary); display: grid; place-items: center; font-weight: 800; }
+        .hero-text h2 { font-size: clamp(32px, 3.6vw, 46px); font-weight: 500; line-height: 1.2; }
+        .hero-text h2 em { font-style: normal; color: var(--accent); }
+        .hero-text p { margin-top: 18px; max-width: 440px; font-size: 14px; color: #cfe4e2; }
+        .hero-foot { font-size: 13px; color: #b9d6d3; }
 
-        .panel h1 { font-size: 40px; font-weight: 800; }
-        .hint { margin: 8px 0 28px; color: #d6efec; }
+        /* ---------- Panneau droit ---------- */
+        .panel { display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: var(--bg); }
+        .panel-in { width: 100%; max-width: 360px; }
+        .panel h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+        .hint { margin: 6px 0 28px; font-size: 13px; color: var(--muted); }
 
-        .field { display: flex; flex-direction: column; gap: 6px; }
-        .field + .field { margin-top: 16px; }
-        label { font-size: 14px; font-weight: 600; }
+        .field + .field { margin-top: 18px; }
+        .field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        label { font-size: 13px; font-weight: 600; }
+        .forgot { font-size: 12px; color: var(--primary); text-decoration: none; }
+        .forgot:hover { text-decoration: underline; }
+
+        .input-wrap { position: relative; }
         input[type="text"], input[type="password"] {
-            width: 100%; padding: 10px 12px; border: 1px solid #c3d0d4; border-radius: 8px;
-            background: #fff; color: var(--ink); font: inherit;
+            width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+            background: #fff; color: var(--ink); font: inherit; transition: border-color .15s, box-shadow .15s;
         }
-        input:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .45); }
+        input::placeholder { color: #8a9ba1; }
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, .18); }
+        .input-wrap input[type="password"], .input-wrap input.has-toggle { padding-right: 44px; }
+        .toggle-pwd { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #6b7f86; cursor: pointer; }
+        .toggle-pwd:hover { background: var(--primary-soft); color: var(--primary-dark); }
+        .toggle-pwd .eye-off { display: none; }
+        .toggle-pwd[aria-pressed="true"] .eye { display: none; }
+        .toggle-pwd[aria-pressed="true"] .eye-off { display: block; }
 
-        .btn-login {
-            width: 100%; margin-top: 24px; padding: 10px 18px;
-            border: 1px solid #fff; border-radius: 8px; background: #fff; color: var(--primary-dark);
-            font: inherit; font-weight: 600; cursor: pointer; transition: background .15s;
-        }
-        .btn-login:hover { background: var(--primary-soft); }
+        .remember { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+
+        .btn-login { width: 100%; margin-top: 20px; padding: 13px 18px; border: 0; border-radius: 12px; background: var(--deep); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s; }
+        .btn-login:hover { background: var(--primary); }
+        .reserved { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
 
         /* ---------- Popup (messages d'erreur) ---------- */
         dialog.popup { border: 0; border-radius: 14px; padding: 0; width: min(420px, calc(100vw - 32px)); color: var(--ink); box-shadow: 0 20px 50px rgba(13, 59, 58, .35); }
@@ -62,11 +86,12 @@
         .popup-actions .btn { padding: 10px 22px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
         .popup-actions .btn:hover { background: var(--primary-dark); }
 
-        @media (max-width: 760px) {
+        @media (max-width: 860px) {
             .login { grid-template-columns: 1fr; }
-            .visual { display: none; }
-            .panel { padding: 36px 24px; }
-            .panel h1 { font-size: 34px; }
+            .hero { padding: 28px 24px 32px; gap: 28px; }
+            .hero-foot { display: none; }
+            .hero-text h2 { font-size: 30px; }
+            .panel { padding: 36px 24px 48px; }
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
@@ -74,77 +99,61 @@
 <body>
     <main class="login">
 
-        <!-- Panneau gauche : illustration -->
-        <div class="visual" aria-hidden="true">
-            <svg viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg" role="presentation">
-                <circle cx="220" cy="170" r="150" fill="#e3f2f0"/>
-                <circle cx="352" cy="78" r="38" fill="none" stroke="#7fc4bb" stroke-width="2" stroke-dasharray="6 6"/>
-                <path d="M40 120 C 40 60, 110 40, 150 40" fill="none" stroke="#7fc4bb" stroke-width="2" stroke-dasharray="6 6"/>
+        <!-- Panneau gauche : présentation -->
+        <section class="hero" aria-label="Présentation">
+            <span class="circle c1" aria-hidden="true"></span>
+            <span class="circle c2" aria-hidden="true"></span>
+            <span class="circle c3" aria-hidden="true"></span>
+            <span class="circle c4" aria-hidden="true"></span>
 
-                <!-- fenêtre de connexion -->
-                <rect x="120" y="76" width="250" height="200" rx="14" fill="#ffffff" stroke="#b8dad5" stroke-width="2"/>
-                <path d="M120 90 a14 14 0 0 1 14 -14 h222 a14 14 0 0 1 14 14 v16 h-250z" fill="#cfe6e2"/>
-                <circle cx="140" cy="91" r="4" fill="#0f766e"/>
-                <circle cx="154" cy="91" r="4" fill="#2fb5a6"/>
-                <circle cx="168" cy="91" r="4" fill="#ffffff"/>
-                <rect x="146" y="128" width="198" height="22" rx="11" fill="#e3f2f0"/>
-                <rect x="146" y="162" width="198" height="22" rx="11" fill="#e3f2f0"/>
-                <circle cx="162" cy="173" r="3" fill="#0f766e"/><circle cx="174" cy="173" r="3" fill="#0f766e"/><circle cx="186" cy="173" r="3" fill="#0f766e"/><circle cx="198" cy="173" r="3" fill="#0f766e"/>
-                <rect x="146" y="204" width="198" height="28" rx="14" fill="#0f766e"/>
-                <rect x="212" y="215" width="66" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <div>
+                    <div class="brand-name">InfoPatient</div>
+                    <div class="brand-sub">Plateforme m&eacute;dicale</div>
+                </div>
+            </div>
 
-                <!-- croix médicale -->
-                <circle cx="372" cy="112" r="26" fill="#2fb5a6"/>
-                <rect x="366" y="98" width="12" height="28" rx="3" fill="#ffffff"/>
-                <rect x="358" y="106" width="28" height="12" rx="3" fill="#ffffff"/>
+            <div class="hero-text">
+                <h2>G&eacute;rez vos <em>patients</em> en toute simplicit&eacute;</h2>
+                <p>Consultez les dossiers, enregistrez de nouveaux patients et suivez les consultations depuis un seul tableau de bord.</p>
+            </div>
 
-                <!-- cadenas -->
-                <circle cx="352" cy="270" r="28" fill="#0a5851"/>
-                <rect x="340" y="268" width="24" height="18" rx="4" fill="#ffffff"/>
-                <path d="M345 268 v-5 a7 7 0 0 1 14 0 v5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- médecin -->
-                <circle cx="70" cy="136" r="18" fill="#f0c8a8"/>
-                <path d="M52 134 a18 18 0 0 1 36 -2 q-18 -10 -36 2z" fill="#0d3b3a"/>
-                <rect x="44" y="158" width="52" height="100" rx="16" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
-                <rect x="65" y="176" width="10" height="26" rx="2" fill="#0f766e"/>
-                <rect x="57" y="184" width="26" height="10" rx="2" fill="#0f766e"/>
-                <path d="M94 180 Q112 186 126 172" fill="none" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
-                <circle cx="128" cy="170" r="6" fill="#f0c8a8"/>
-                <rect x="52" y="256" width="14" height="46" rx="5" fill="#0d3b3a"/>
-                <rect x="74" y="256" width="14" height="46" rx="5" fill="#0d3b3a"/>
-
-                <!-- plante -->
-                <path d="M392 302 h34 l-5 -28 h-24z" fill="#0f766e"/>
-                <ellipse cx="402" cy="262" rx="7" ry="16" transform="rotate(-25 402 262)" fill="#2fb5a6"/>
-                <ellipse cx="418" cy="262" rx="7" ry="16" transform="rotate(25 418 262)" fill="#0f766e"/>
-                <ellipse cx="410" cy="256" rx="6" ry="16" fill="#2fb5a6"/>
-
-                <line x1="20" y1="302" x2="420" y2="302" stroke="#b8dad5" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-        </div>
+            <div class="hero-foot">&copy; 2026 &middot; Tous droits r&eacute;serv&eacute;s</div>
+        </section>
 
         <!-- Panneau droit : formulaire -->
         <section class="panel">
             <div class="panel-in">
-                <div class="brand"><span class="brand-mark">+</span> InfoPatient</div>
-                <h1>Bienvenue&nbsp;!</h1>
-                <p class="hint">Connectez-vous pour acc&eacute;der &agrave; votre espace.</p>
+                <h1>Connexion</h1>
+                <p class="hint">Entrez vos identifiants pour acc&eacute;der au tableau de bord</p>
 
                 <form action="${pageContext.request.contextPath}/login" method="post">
                     <div class="field">
-                        <label for="username">Nom d'utilisateur</label>
+                        <div class="field-row"><label for="username">Nom d'utilisateur</label></div>
                         <input type="text" id="username" name="username" placeholder="Nom d'utilisateur" value="Dr.rasolofo" autocomplete="username" required>
                     </div>
                     <div class="field">
-                        <label for="password">Mot de passe</label>
-                        <input type="password" id="password" name="password" placeholder="Mot de passe" value="1234" autocomplete="current-password" required>
+                        <div class="field-row">
+                            <label for="password">Mot de passe</label>
+                            <a class="forgot" href="#">Mot de passe oubli&eacute; ?</a>
+                        </div>
+                        <div class="input-wrap">
+                            <input type="password" id="password" name="password" placeholder="Mot de passe" value="1234" autocomplete="current-password" required>
+                            <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Afficher le mot de passe" aria-pressed="false" aria-controls="password">
+                                <svg class="eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.7 10.7 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>
+                            </button>
+                        </div>
                     </div>
+
+                    <label class="remember"><input type="checkbox" name="remember" value="1"> Se souvenir de moi</label>
+
                     <button type="submit" class="btn-login">Se connecter</button>
                 </form>
+                <p class="reserved">Acc&egrave;s r&eacute;serv&eacute; au personnel m&eacute;dical</p>
             </div>
         </section>
-
     </main>
 
     <% if (erreur != null) { %>
@@ -159,12 +168,20 @@
             <form method="dialog" class="popup-actions"><button type="submit" class="btn">OK</button></form>
         </dialog>
     <% } %>
-
     <script>
         document.querySelectorAll('dialog.popup').forEach(function (d) {
             d.showModal();
             d.addEventListener('click', function (e) { if (e.target === d) { d.close(); } });
         });
+        (function () {
+            var btn = document.getElementById('togglePwd'), input = document.getElementById('password');
+            btn.addEventListener('click', function () {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            });
+        })();
     </script>
 </body>
 </html>

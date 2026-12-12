@@ -14,6 +14,7 @@
     String succes = (String) request.getAttribute("succes");
     String erreur = (String) request.getAttribute("erreur");
     request.setAttribute("medecinActivePage", "fiche");
+    request.setAttribute("breadcrumbPage", "patient-detail");
 %>
 <%!
     private static String esc(Object o) {
@@ -27,6 +28,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Fiche patient</title>
     <style>
         :root {
@@ -100,7 +102,20 @@
         .details dt:last-of-type, .details dd:last-of-type { border-bottom: 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
         .inline-form { display: inline; margin: 0; }
-        .patient-qrcode { display: block; width: min(220px, 100%); height: auto; margin: 20px 24px 24px; }
+        .patient-card-head { align-items: center; }
+        .patient-heading-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+        .patient-card-head h2 { font-size: 21px; }
+        .patient-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+        .patient-overview { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: start; gap: 24px; padding: 24px; }
+        .patient-overview .details { grid-template-columns: minmax(110px, .8fr) minmax(0, 1.2fr); }
+        .patient-overview .details dt, .patient-overview .details dd { padding: 12px 16px; }
+        .patient-qrcode-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f7fafa; color: var(--muted); font-size: 13px; text-align: center; }
+        .patient-qrcode { display: block; width: min(170px, 100%); height: auto; }
+        .patient-danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-top: 1px solid #f1d4d1; background: #fffafa; }
+        .patient-danger-copy strong { display: block; color: var(--danger); font-size: 14px; }
+        .patient-danger-copy p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+        .consultation-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; }
+        .consultation-card-actions span { color: var(--muted); font-size: 14px; }
         .consultations-card, .consultation-detail { margin-top: 24px; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
@@ -113,7 +128,14 @@
         .detail-title { margin: 0; font-size: 17px; }
         .medicine-list { margin-top: 24px; }
         .medicine-list h3 { margin: 0 0 12px; font-size: 16px; }
-        @media (max-width: 700px) { .details { grid-template-columns: 1fr; } .details dt { border-bottom: 0; padding-bottom: 4px; } }
+        @media (max-width: 700px) {
+            .details { grid-template-columns: 1fr; }
+            .details dt { border-bottom: 0; padding-bottom: 4px; }
+            .patient-overview { grid-template-columns: 1fr; padding: 16px; }
+            .patient-overview .details { grid-template-columns: minmax(100px, .8fr) minmax(0, 1.2fr); }
+            .patient-card-head, .consultation-card-head { align-items: flex-start; flex-direction: column; }
+            .patient-card-actions, .consultation-card-actions { justify-content: flex-start; }
+        }
         [hidden] { display: none !important; }
         #edit-card { margin-bottom: 24px; }
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -128,6 +150,7 @@
 <div class="layout">
     <%@ include file="sidebar.jsp" %>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <h1 class="page-title">Fiche du patient</h1>
             <section class="card" id="edit-card" hidden>
@@ -170,26 +193,50 @@
                 </form>
             </section>
 
-            <section class="card">
-                <div class="card-head">
-                    <h2><%= patient.getNom() %> <%= patient.getPrenom() %></h2>
-                    <button type="button" class="btn btn-secondary" id="edit-toggle" aria-expanded="false" aria-controls="edit-card">Modifier</button>
+            <section class="card patient-card">
+                <div class="card-head patient-card-head">
+                    <div>
+                        <span class="patient-heading-label">Dossier patient</span>
+                        <h2><%= esc(patient.getPrenom()) %> <%= esc(patient.getNom()) %></h2>
+                    </div>
+                    <div class="patient-card-actions">
+                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medecin/liste-patients">&larr; Retour &agrave; la liste</a>
+                        <button type="button" class="btn btn-secondary" id="edit-toggle" aria-expanded="false" aria-controls="edit-card">Modifier</button>
+                    </div>
                 </div>
-                <dl class="details">
-                    <dt>Nom</dt><dd><%= patient.getNom() %></dd>
-                    <dt>Pr&eacute;nom</dt><dd><%= patient.getPrenom() %></dd>
-                    <dt>Sexe</dt><dd><%= patient.getSexe() %></dd>
-                    <dt>Naissance</dt><dd><%= patient.getDateNaissance() %> &agrave; <%= patient.getLieuNaissance() %></dd>
-                    <dt>Nationalit&eacute;</dt><dd><%= patient.getNationalite() %></dd>
-                </dl>
-                <img class="patient-qrcode"
-                     src="http://localhost:8082/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-qrcode.jpeg"
-                     alt="Code QR de <%= esc(patient.getPrenom()) %> <%= esc(patient.getNom()) %>">
+                <div class="patient-overview">
+                    <dl class="details">
+                        <dt>Nom</dt><dd><%= esc(patient.getNom()) %></dd>
+                        <dt>Pr&eacute;nom</dt><dd><%= esc(patient.getPrenom()) %></dd>
+                        <dt>Sexe</dt><dd><%= esc("M".equals(patient.getSexe()) ? "Masculin" : "Féminin") %></dd>
+                        <dt>Naissance</dt><dd><%= esc(patient.getDateNaissance()) %> &agrave; <%= esc(patient.getLieuNaissance()) %></dd>
+                        <dt>Nationalit&eacute;</dt><dd><%= esc(patient.getNationalite()) %></dd>
+                    </dl>
+                    <div class="patient-qrcode-panel">
+                        <img class="patient-qrcode"
+                             src="http://localhost:8082/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-qrcode.jpeg"
+                             alt="Code QR de <%= esc(patient.getPrenom()) %> <%= esc(patient.getNom()) %>">
+                        <span>Code QR du patient</span>
+                    </div>
+                </div>
+                <div class="patient-danger-zone">
+                    <div class="patient-danger-copy">
+                        <strong>Supprimer le dossier</strong>
+                        <p>Cette action est irr&eacute;versible.</p>
+                    </div>
+                    <form class="inline-form" action="${pageContext.request.contextPath}/medecin/suppresion-patient" method="post" onsubmit="return confirm('Supprimer ce patient ?');">
+                        <input type="hidden" name="patientId" value="<%= patient.getId() %>">
+                        <button type="submit" class="btn btn-danger">Supprimer le patient</button>
+                    </form>
+                </div>
             </section>
             <section class="card consultations-card">
-                <div class="card-head">
+                <div class="card-head consultation-card-head">
                     <h2>Historique des consultations</h2>
-                    <span><%= consultations == null ? 0 : consultations.size() %> consultation(s)</span>
+                    <div class="consultation-card-actions">
+                        <span><%= consultations == null ? 0 : consultations.size() %> consultation(s)</span>
+                        <a class="btn" href="${pageContext.request.contextPath}/medecin/formulaire-consultation?patientId=<%= patient.getId() %>">Nouvelle consultation</a>
+                    </div>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -269,14 +316,6 @@
                     </div>
                 </section>
             <% } %>
-            <div class="actions">
-                <a class="btn" href="${pageContext.request.contextPath}/medecin/formulaire-consultation?patientId=<%= patient.getId() %>">Nouvelle consultation</a>
-                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medecin/liste-patients">Retour &agrave; la liste</a>
-                <form class="inline-form" action="${pageContext.request.contextPath}/medecin/suppresion-patient" method="post" onsubmit="return confirm('Supprimer ce patient ?');">
-                    <input type="hidden" name="patientId" value="<%= patient.getId() %>">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
-            </div>
         </div>
     </main>
 </div>

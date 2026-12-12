@@ -1,0 +1,90 @@
+/* ===== Fil d'Ariane en étapes numérotées ===== */
+.breadcrumb-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 18px 32px;
+    background: rgba(255, 255, 255, .94);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line, #dce5e8);
+}
+.breadcrumb-list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.breadcrumb-list::-webkit-scrollbar { display: none; }
+
+.breadcrumb-item {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--muted, #5b6e75);
+}
+.breadcrumb-item a { color: inherit; }
+.breadcrumb-item a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    margin: -5px -10px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.breadcrumb-item:not(.is-current) { gap: 8px; }
+.breadcrumb-item a:hover { background: var(--primary-soft, #e3f2f0); color: var(--primary-dark, #0a5851); text-decoration: none; }
+.breadcrumb-item a:hover .breadcrumb-num { background: var(--primary, #0f766e); color: #fff; }
+.breadcrumb-item a:focus-visible { outline: 3px solid #5eb8ae; outline-offset: 2px; }
+
+/* Pastille numérotée */
+.breadcrumb-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary-soft, #e3f2f0);
+    color: var(--primary-dark, #0a5851);
+    font-size: 14px;
+    font-weight: 600;
+    transition: background .15s, color .15s;
+}
+
+/* Étape courante : pastille pleine + libellé en gras */
+.breadcrumb-item.is-current { gap: 8px; color: var(--ink, #15292f); font-weight: 700; }
+.breadcrumb-item.is-current .breadcrumb-num { background: var(--primary, #0f766e); color: #fff; box-shadow: 0 0 0 3px rgba(15, 118, 110, .18); }
+
+/* Séparateur ">" */
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin: 0 20px 0 14px;
+    border-top: 1.5px solid #9db0b6;
+    border-right: 1.5px solid #9db0b6;
+    transform: rotate(45deg);
+}
+
+@media (max-width: 640px) {
+    .breadcrumb-bar { padding: 14px 18px; }
+    .breadcrumb-num { width: 26px; height: 26px; font-size: 13px; }
+    /* Étapes passées réduites à leur pastille (libellé conservé pour les lecteurs d'écran) */
+    .breadcrumb-item:not(.is-current) .breadcrumb-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .breadcrumb-item + .breadcrumb-item::before { margin: 0 12px 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .breadcrumb-item a, .breadcrumb-num { transition: none; }
+}

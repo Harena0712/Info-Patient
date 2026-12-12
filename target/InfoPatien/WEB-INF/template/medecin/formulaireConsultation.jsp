@@ -15,12 +15,15 @@
     }
     String erreur = (String) request.getAttribute("erreur");
     request.setAttribute("medecinActivePage", "fiche");
+    request.setAttribute("breadcrumbPage", "consultation-create");
+    request.setAttribute("breadcrumbPatientId", patient.getId());
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Nouvelle consultation</title>
     <style>
         :root {
@@ -89,6 +92,7 @@
 <div class="layout">
     <%@ include file="sidebar.jsp" %>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <h1>Nouvelle consultation</h1>
             <section class="card">

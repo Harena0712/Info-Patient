@@ -5,12 +5,14 @@
     List<Patient> patients = (List<Patient>) request.getAttribute("patients");
     String succes = (String) request.getAttribute("succes");
     request.setAttribute("medecinActivePage", "liste");
+    request.setAttribute("breadcrumbPage", "patient-list");
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style><%@ include file="/WEB-INF/template/css/breadcrumb.css" %></style>
     <title>Liste des patients</title>
     <style>
         :root {
@@ -78,20 +80,38 @@
         .card-head h2 { font-size: 17px; }
         .card-body { padding: 24px; }
 
+        .patient-controls { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px); gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+        .patient-control { display: flex; flex-direction: column; gap: 6px; }
+        .patient-control label { font-size: 13px; font-weight: 600; }
+        .patient-control input, .patient-control select { width: 100%; padding: 10px 12px; border: 1px solid #c3d0d4; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+        .patient-control input:focus, .patient-control select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, .2); }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 14px 24px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
-        thead td { background: #f7fafa; color: var(--muted); font-size: 13px; font-weight: 600; }
+        thead th, thead td { background: #f7fafa; color: var(--muted); font-size: 13px; font-weight: 600; }
         tbody tr:last-child td { border-bottom: 0; }
         tbody tr:hover { background: #f7fafa; }
         td a { font-weight: 600; }
         .empty { text-align: center; color: var(--muted); padding: 32px 24px; }
+        .patient-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; }
+        .patient-results-count { margin: 0; color: var(--muted); font-size: 13px; }
+        .pagination-controls, .page-numbers { display: flex; align-items: center; gap: 6px; }
+        .pagination-controls button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+        .pagination-controls button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
+        .pagination-controls button:disabled { opacity: .5; cursor: not-allowed; }
+        .pagination-controls .page-number[aria-current="page"] { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
+        @media (max-width: 640px) {
+            .patient-controls { grid-template-columns: 1fr; padding: 16px; }
+            .patient-pagination { align-items: flex-start; padding: 16px; }
+            .pagination-controls { flex-wrap: wrap; }
+        }
     </style>
 </head>
 <body>
 <div class="layout">
     <%@ include file="sidebar.jsp" %>
     <main class="main">
+        <%@ include file="/WEB-INF/template/breadcrumb.jsp" %>
         <div class="wrap">
             <h1 class="page-title">Liste des patients</h1>
             <section class="card">
@@ -99,22 +119,37 @@
                     <h2>Patients enregistr&eacute;s</h2>
                     <a class="btn" href="${pageContext.request.contextPath}/medecin/formulaire-patient">Saisir un patient</a>
                 </div>
+                <div class="patient-controls" id="patient-controls" hidden>
+                    <div class="patient-control">
+                        <label for="patient-search">Rechercher un patient</label>
+                        <input type="search" id="patient-search" aria-controls="patients-table"
+                            placeholder="Nom, pr&eacute;nom, lieu, nationalit&eacute;...">
+                    </div>
+                    <div class="patient-control">
+                        <label for="patient-sex-filter">Filtrer par sexe</label>
+                        <select id="patient-sex-filter" aria-controls="patients-table">
+                            <option value="">Tous les sexes</option>
+                            <option value="M">Masculin</option>
+                            <option value="F">F&eacute;minin</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="table-wrap">
-                    <table>
+                    <table id="patients-table">
                         <thead>
                             <tr>
-                                <td>Nom et pr&eacute;nom</td>
-                                <td>Sexe</td>
-                                <td>Date et lieu de naissance</td>
-                                <td>Nationalit&eacute;</td>
+                                <th scope="col">Nom et pr&eacute;nom</th>
+                                <th scope="col">Sexe</th>
+                                <th scope="col">Date et lieu de naissance</th>
+                                <th scope="col">Nationalit&eacute;</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="patients-body">
                         <% if (patients == null || patients.isEmpty()) { %>
                             <tr><td colspan="4" class="empty">Aucun patient &agrave; afficher.</td></tr>
                         <% } else { %>
                             <% for (Patient p : patients) { %>
-                                <tr>
+                                <tr class="patient-row">
                                     <td><a href="${pageContext.request.contextPath}/medecin/fiche-patient?utilisateurId=<%= p.getId() %>"><%= p.getNom() %> <%= p.getPrenom() %></a></td>
                                     <td><%= p.getSexe() %></td>
                                     <td><%= p.getDateNaissance() %> &agrave; <%= p.getLieuNaissance() %></td>
@@ -122,8 +157,19 @@
                                 </tr>
                             <% } %>
                         <% } %>
+                            <tr id="no-patient-results" hidden>
+                                <td colspan="4" class="empty">Aucun patient ne correspond aux crit&egrave;res.</td>
+                            </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="patient-pagination" id="patient-pagination" hidden>
+                    <p class="patient-results-count" id="patient-results-count" aria-live="polite"></p>
+                    <nav class="pagination-controls" id="pagination-controls" aria-label="Pagination des patients">
+                        <button type="button" id="previous-page">&lsaquo; Pr&eacute;c&eacute;dent</button>
+                        <div class="page-numbers" id="page-numbers"></div>
+                        <button type="button" id="next-page">Suivant &rsaquo;</button>
+                    </nav>
                 </div>
             </section>
         </div>
@@ -146,6 +192,95 @@
             d.showModal();
             d.addEventListener('click', function (e) { if (e.target === d) { d.close(); } });
         });
+    </script>
+    <script>
+        (function () {
+            var search = document.getElementById('patient-search');
+            var sexFilter = document.getElementById('patient-sex-filter');
+            var controls = document.getElementById('patient-controls');
+            var pagination = document.getElementById('patient-pagination');
+            var paginationControls = document.getElementById('pagination-controls');
+            var resultsCount = document.getElementById('patient-results-count');
+            var pageNumbers = document.getElementById('page-numbers');
+            var emptyResults = document.getElementById('no-patient-results');
+            var rows = Array.prototype.slice.call(document.querySelectorAll('#patients-body .patient-row'));
+            var pageSize = 10;
+            var currentPage = 1;
+
+            if (rows.length === 0) {
+                return;
+            }
+
+            controls.hidden = false;
+            pagination.hidden = false;
+
+            function render() {
+                var query = search.value.trim().toLocaleLowerCase('fr');
+                var selectedSex = sexFilter.value;
+                var filteredRows = rows.filter(function (row) {
+                    var rowText = row.textContent.toLocaleLowerCase('fr');
+                    var rowSex = row.cells[1].textContent.trim().toUpperCase();
+                    return rowText.indexOf(query) !== -1 && (!selectedSex || rowSex === selectedSex);
+                });
+                var pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                currentPage = Math.min(currentPage, pageCount);
+
+                rows.forEach(function (row) { row.hidden = true; });
+                var firstIndex = (currentPage - 1) * pageSize;
+                var visibleRows = filteredRows.slice(firstIndex, firstIndex + pageSize);
+                visibleRows.forEach(function (row) { row.hidden = false; });
+
+                emptyResults.hidden = filteredRows.length !== 0;
+                paginationControls.hidden = filteredRows.length === 0;
+                resultsCount.textContent = filteredRows.length === 0
+                    ? 'Aucun patient ne correspond aux critères.'
+                    : 'Affichage de ' + (firstIndex + 1) + ' à ' +
+                        (firstIndex + visibleRows.length) + ' sur ' + filteredRows.length + ' patient(s)';
+
+                while (pageNumbers.firstChild) {
+                    pageNumbers.removeChild(pageNumbers.firstChild);
+                }
+                var firstPage = Math.max(1, currentPage - 2);
+                var lastPage = Math.min(pageCount, firstPage + 4);
+                firstPage = Math.max(1, lastPage - 4);
+                for (var page = firstPage; page <= lastPage; page++) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'page-number';
+                    button.textContent = page;
+                    button.setAttribute('aria-label', 'Page ' + page);
+                    if (page === currentPage) {
+                        button.setAttribute('aria-current', 'page');
+                    }
+                    button.addEventListener('click', function (event) {
+                        currentPage = Number(event.currentTarget.textContent);
+                        render();
+                    });
+                    pageNumbers.appendChild(button);
+                }
+
+                document.getElementById('previous-page').disabled = currentPage === 1;
+                document.getElementById('next-page').disabled = currentPage === pageCount;
+            }
+
+            search.addEventListener('input', function () {
+                currentPage = 1;
+                render();
+            });
+            sexFilter.addEventListener('change', function () {
+                currentPage = 1;
+                render();
+            });
+            document.getElementById('previous-page').addEventListener('click', function () {
+                currentPage--;
+                render();
+            });
+            document.getElementById('next-page').addEventListener('click', function () {
+                currentPage++;
+                render();
+            });
+            render();
+        })();
     </script>
 </body>
 </html>
