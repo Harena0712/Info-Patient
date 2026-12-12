@@ -6,6 +6,23 @@ function h($valeur): string
     return htmlspecialchars((string) ($valeur ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+function valeurOuTiret($valeur): string
+{
+    if ($valeur === null || (is_string($valeur) && trim($valeur) === '')) {
+        return '—';
+    }
+
+    return h($valeur);
+}
+
+function libelleSexe(?string $sexe): ?string
+{
+    return match (strtoupper(trim($sexe ?? ''))) {
+        'M' => 'Masculin',
+        'F' => 'Féminin',
+        default => null, // valeurOuTiret affichera le tiret
+    };
+}
 function appelerApi(string $endpoint, array $parametres = []): ?array
 {
     $url = API_BASE_URL . '/' . $endpoint;
